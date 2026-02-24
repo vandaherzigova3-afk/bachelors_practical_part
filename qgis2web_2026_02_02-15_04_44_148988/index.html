@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="./resources/ol.css">
+        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link rel="stylesheet" type="text/css" href="resources/horsey.min.css">
+        <link rel="stylesheet" type="text/css" href="resources/ol-search-layer.min.css">
+        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="./resources/qgis2web.css">
+        <style>
+        html, body {
+            background-color: #ffffff;
+        }
+        .ol-control > * {
+            background-color: #ffffff!important;
+            color: #000000!important;
+            border-radius: 0px;
+        }
+        .ol-attribution a, .gcd-gl-input::placeholder, .search-layer-input-search::placeholder {
+            color: #000000!important;
+        }
+        .search-layer-input-search {
+            background-color: #ffffff!important;
+        }
+        .ol-control > *:focus, .ol-control >*:hover {
+            background-color: rgba(255, 255, 255, 0.7)!important;
+        } 
+        .ol-control {
+            background-color: rgba(255,255,255,.4) !important;
+            padding: 2px !important;
+        } 
+        </style>
+
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="info-toggle">
+            <button type="button" class="info-header" title="Informace">
+                <i class="fas fa-info"></i>
+            </button>
+            <div class="info-content">
+                <p><strong>Mapa představuje schválené jezdecké stezky v České republice. </strong></p>
+                <p><strong>Jezdecké stezky jsou určeny jezdcům na koních. </strong></p>
+                <p><strong>Jezdecké stezky jsou tvořeny zpevněnémi, nezpevněnémi, přírodními a antropogenními povrchy. </strong></p>
+                <p><strong>Sítě jezdeckých stezek se dělí do tří základních úrovní, které jsou v terénu a mapách odlišeny barevným značením. </strong></p>
+                    <ul>
+                    <li><strong>Červené značení (páteřní sítě):</strong> Dálkové trasy, určeny pro vícedenní putování a jsou tvořeny úseky dlouhými 30–70 km, oddělenými koňskými stanicemi.</li>
+                    <li><strong>Modré značení (regionální cesty):</strong> Vedlejší větve, které propojují páteřní trasy.</li>
+                    <li><strong>Zelené a žluté značení (lokální cesty a okruhy):</strong> Slouží jako motivační odbočky k přírodním skvostům, kulturním památkám nebo ubytovacím stanicím.</li>
+                    </ul>
+                <p><strong>Jezdecké stezky jsou místy značeny turistickými jezdeckými značkami podle standardu Klubu českých turistů a doplněny směrovkami i rozcestníky. </strong></p>
+                <p><strong>Jezdecké satnice se rozumí místo, které nabízí přenocování a případně další služby pro jezdce a koně. </strong></p>
+                
+                <p><strong>Obsah mapy  </strong></p>
+                <ul>
+                    <li>Nadpis</li>
+                    <li>Přepínání vrstev v rámci legendy</li>
+                    <li>Seznam jezdeckých stanic</li>
+                    <li>Pravidla pohybu po jezdecké stezce</li>
+                    <li>Grafické měřítko</li>
+                    <li>Letecký snímek ČR - ortofoto ČÚZK</li>
+                </ul>
+                <p><strong>Nástroje  </strong></p>
+                <ul>
+                    <li>Zoom</li>
+                    <li>Geolokace</li>
+                    <li>Měření vdálenosti a plochy</li>
+                    <li>Vyhledávání stáje</li>
+                </ul>
+                <p>
+                    <strong>Kontakt pro dotazy k trasám:</strong>
+                    <ul>
+                    Ing. Milena Andrlová, +420 724 277 667, milena.andrlova@seznam.cz, www.turistikanakoni.cz
+                    </ul>
+                </p>
+                <p style="font-size: 0.9em;">
+                
+                <strong>Kartografické zpracování:</strong> Vanda Herzigová, bakalářské práce ČZU FŽP, 2026<br>
+                <strong>Odborný garant a tematická data:</strong> Ing. Milena Andrlová (Turistika na koni / pod záštitou KČT)<br>
+                <strong>Podkladová data:</strong> Mapová data © OpenStreetMap contributors (licence ODbL), Ortofoto mapa © ČÚZK<br>
+                <strong>Analogové podklady:</strong> Koňské stezky česko-rakouskýcm příhraničím, mapa 1 : 100 000 © MAS Sdružení Růže<br>
+                                        Národní park České Švýcarsko, hipoturistická, cykloturistická a turistická mapa 1 : 25 000 © Geodézie On Line, spol. s r.o., 2011<br>
+                                        Podyjí - Znojemsko, turistická mapa 1 : 50 000, 1. vydání © Kartografie PRAHA, a. s., 2011<br>
+                                        Středočeská jezdecká stezka - I., mapa 1 : 70 000 © SOS ART-Vlastimil Šafránek<br>
+                                        Středočeská jezdecká stezka - II., mapa 1 : 90 000 © cartography, Žaket 2007<br>
+                                        Středočeská jezdecká stezka - III., mapa 1 : 55 000 © cartography, Žaket 2007<br>
+                                        Šumava - Povydří, turistická mapa 1 : 50 000, 2. vydání © Kartografie PRAHA, a. s., 2012<br>
+                                        Třeboňsko, horní Lužnice, turistická mapa 1 : 50 000, 2. vydání © Kartografie PRAHA, a. s., 2013<br>
+                <strong>Grafické prvky:</strong> Ikona koně – zdroj: SVG Repo (kolekce Horse Shapes), licence CC0<br>
+                <strong>Kartografické zobrazení:</strong> EPSG:3857 - WGS 84 / Pseudo-Mercator<br>
+                <strong>Právní náležitosti:</strong> Toto dílo je licencováno pod licencí Creative Commons BY-NC-SA 4.0 <br>
+                <strong>Použité technologie:</strong> QGIS Desktop 3.44.2, OpenLayers, qgis2web<br>
+                    
+                 </p>
+            </div>
+        </div>
+        <div id="map">
+            <div id="rules-toggle">
+                <button type="button" class="rules-header" title="Pravidla pohybu po jezdecké stezce">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </button>
+                <div class="rules-content">
+                    <p><strong>Pravidla pohybu po jezdecké stezce  </strong></p>
+                    <ul>
+                        <li>Jezděte ohleduplně, stezku sdílíte s pěšími, cyklisty i lesní technikou.</li>
+                        <li>Chodce míjejte vždy v kroku, cyklisty předjíždějte zásadně zleva.</li>
+                        <li>Nevjíždějte do luk, polí ani uzavřených lesních porostů, respektujte značení.</li>
+                        <li>Na frekventovaných nebo rozbahněných úsecích jezděte v zástupu.</li>
+                        <li>Trus koně nenechávejte na cestě, v obcích ho vždy ukliďte.</li>
+                    </ul>
+                    <p>
+                        Podrobná pravidla najdete zde:
+                        <a href="PRAVIDLA_STEZKY.pdf" target="_blank">Pravidla jezdecké stezky (PDF)</a>
+                    </p>
+                </div>
+            </div>
+            <div id="staje-toggle">
+                <button type="button" class="staje-header" title="Seznam stanic">
+                    <img src="images/horse.svg" alt="Seznam stájí">
+                </button>
+                <div class="staje-content">
+                    <p><strong>Seznam stanic</strong></p>
+                    <ul>
+                        <p><li><strong>Appaloosa farm</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Gabriela Venclová - Horáčková, +420 723 635 344, g.venclova@seznam.cz, www.appaloosa-farm.cz<br>
+                            <strong>Poznámka:</strong> mimo trasu<br>
+                            <strong>Ustájení:</strong> nezjištěn typ<br>
+                            <strong>Adresa:</strong> Dolní Habartice 141, 405 02 Dolní Habartice<br>
+                            <strong>Ubytování:</strong> pension <br>
+                            <strong>GPS:</strong> 50.7484017N, 14.3391350E<br>
+                            </span></p>
+                        <p><li><strong>Blackjack Ranch</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> +420 721 368 554, blackjackranch@seznam.cz<br>
+                            <strong>Trasa:</strong> zelená<br>
+                            <strong>Poznámka:</strong> pension je v blízkém okolí<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Kubova Huť 9, 385 01 Kubova Huť<br>
+                            <strong>Ubytování:</strong> pension <br>
+                            <strong>GPS:</strong> 48.9809358N, 13.7719678E<br>
+                            </span></p>
+                        <p><li><strong>Bradáčův Dvůr</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Bradáčová, +420 603 827 734, bradacuvdvur@quick.cz, www.bradacuvdvur.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> sjezd z červené po žluté<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Nezabudice 13, 270 23 Nezabudice<br>
+                            <strong>Ubytování:</strong> pension, stan <br>
+                            <strong>GPS:</strong> 50.0123264N, 13.8237456E<br>
+                            </span></p>
+                        <p><li><strong>Farma Hedecko</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Mgr. Pavel Škrle, +420 724 858 103, farmahedecko@seznam.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Břežany 62, 270 34 Břežany<br>
+                            <strong>Ubytování:</strong> pension, stan <br>
+                            <strong>GPS:</strong> 49.9971397N, 13.5754706E<br>
+                            </span></p>
+                        <p><li><strong>Green Valley Ranch</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Jan Likler, janlikler@wanderreiten.cz, +420 602 461 305, www.wanderreiten.cz<br>
+                            <strong>Poznámka:</strong> mimo trasu<br>
+                            <strong>Ustájení:</strong> nezjištěn typ<br>
+                            <strong>Adresa:</strong> Rožmberk nad Vltavou 134, 382 18 Rožmberk nad Vltavou<br>
+                            <strong>Ubytování:</strong> pension<br>
+                            <strong>GPS:</strong> 48.6721650N, 14.3682592E<br>
+                            </span></p>
+                        <p><li><strong>Hipporehabilitační středisko HSO Falco</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Monika Wimmerová, +420 606 603 244, hsfalco1@gmail.com<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> služby - přeprava koní<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Kamenné Žehrovice 566, 273 01 Kamenné Žehrovice<br>
+                            <strong>Ubytování:</strong> pension, stan <br>
+                            <strong>GPS:</strong> 50.1350439N, 14.0330419E<br>
+                            </span></p>
+                        <p><li><strong>JK Farma Dolní Dvořiště</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Kateřina Milsimrová, +420 776 191 449, kmilsimrova@seznam.cz, dvoriste.konskestanice.cz<br>
+                            <strong>Trasa:</strong> modrá<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Dolní Dvořiště 137, 382 72 Dolní Dvořiště<br>
+                            <strong>Ubytování:</strong> pension <br>
+                            <strong>GPS:</strong> 48.6576539N, 14.4557094E<br>
+                            </span></p>
+                        <p><li><strong>JS Likoli</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> +420 603 243 290, hete.likoli@tiscali.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Liběšice 29, 411 46 Liběšice<br>
+                            <strong>Ubytování:</strong> stan <br>
+                            <strong>GPS:</strong> 50.5690994N, 14.2995550E<br>
+                            </span></p>
+                        <p><li><strong>Müllerova farma</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Josef Müller, +420 602 627 938<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> služby - přeprava koní<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Předonín 49, 411 08 Bechlín - Předonín<br>
+                            <strong>Ubytování:</strong> stodola/stan <br>
+                            <strong>GPS:</strong> 50.4376142N, 14.3313919E<br>
+                            </span></p>
+                        <p><li><strong>Ohrada u hospody</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Miroslav Matas, +420 604 632 398, mi.mat@volny.cz, www.dixina.wz.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Ledce 5, 273 05 Ledce<br>
+                            <strong>Ubytování:</strong> stan <br>
+                            <strong>GPS:</strong> 50.1965725N, 14.0061683E<br>
+                            </span></p>
+                        <p><li><strong>Pecharův ranč</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Jana Pecharová, +420 777 815 907, jaj.v@seznam.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Račiněves 16, 413 01 Račiněves<br>
+                            <strong>Ubytování:</strong> pension, chatka/stodola/stan<br>
+                            <strong>GPS:</strong> 50.3721186N, 14.2151744E<br>
+                            </span></p>
+                        <p><li><strong>Ranč Ježkův mlýn</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Markéta Srbová, +420 723 430 728, marketa.stat@gmail.com, www.czech-extremetrail.cz<br>
+                            <strong>Trasa:</strong> modrá<br>
+                            <strong>Ustájení:</strong> box<br>
+                            <strong>Adresa:</strong> Hoštka, 41172 Hoštka<br>
+                            <strong>Ubytování:</strong> chatka <br>
+                            <strong>GPS:</strong> 50.4882611N, 14.3238631E<br>
+                            </span></p>
+                        <p><li><strong>Ranč v Podlesí</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Vratislav Cába, +420 602 360 353, www.autocaba.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> služby - přeprava koní<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Kutrovice 58, 273 75 Kutrovice<br>
+                            <strong>Ubytování:</strong> pension, stan <br>
+                            <strong>GPS:</strong> 50.2604317N, 14.0219333E<br>
+                            </span></p>
+                        <p><li><strong>Ranch Double M</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Martin Koťátko, +420 603 942 565, doublem@centrum.cz, www.doublem.siteone.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> sjezd z trasy červené na žlutou, služby - průvodce po stezce, přeprava koní<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Malé Přílepy 104, 266 01 Chyňava - Malé Přílepy<br>
+                            <strong>Ubytování:</strong> pension, stan <br>
+                            <strong>GPS:</strong> 50.0248050N, 14.1029386E<br>
+                            </span></p>
+                        <p><li><strong>RANCH ZA VODOU</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Ivo Eisenhamer, +420 605 888 699, ivo.eisenhamer@volny.cz, www.ranchzavodou.com<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Poznámka:</strong> služby - přeprava koní, průvodce jezdeckou stezkou<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Otročiněves 25, 267 03 Hudlice<br>
+                            <strong>Ubytování:</strong> pension, chatka/stodola/stan <br>
+                            <strong>GPS:</strong> 49.9823011N, 13.9798967E<br>
+                            </span></p>
+                        <p><li><strong>Samota U Skalníků</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> +420 722 959 280, sanotauskalniku@webnode.cz<br>
+                            <strong>Trasa:</strong> modrá<br>
+                            <strong>Ustájení:</strong> ohrada<br>
+                            <strong>Adresa:</strong> Stříbřec 54, 378 18 Stříbřec<br>
+                            <strong>Ubytování:</strong> nezjištěno <br>
+                            <strong>GPS:</strong> 49.0104283N, 14.8791961E<br>
+                            </span></p>
+                        <p><li><strong>Stáj Alexander</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> +420 603 837 698, pavlazofinka@seznam.cz, alexander.konskestanice.cz<br>
+                            <strong>Poznámka:</strong> mimo modrou trasu, lze sjet po žluté<br>
+                            <strong>Ustájení:</strong> nezjištěn typ<br>
+                            <strong>Adresa:</strong> Omlenice 3, 382 41 Omlenice<br>
+                            <strong>Ubytování:</strong> chatka/stodola/stan<br>
+                            <strong>GPS:</strong> 48.7268322N, 14.4433839E<br>
+                            </span></p>
+                        <p><li><strong>Stáj Malonty</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Vlastimil Starý, +420 720 238 823, Václav Starý, +420 720 238 822, stajmalonty@email.cz, stajmalonty.webnode.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Malonty 81, 382 91 Malonty<br>
+                            <strong>Ubytování:</strong> pension <br>
+                            <strong>GPS:</strong> 48.6885883N, 14.5625558E<br>
+                            </span></p>
+                        <p><li><strong>Stáj Shagya</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Petr Hájek, +420 607 726 785, pohorska.ves@fanklubshagya.cz, www.fanklubshagya.cz<br>
+                            <strong>Trasa:</strong> zelená<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Pohorská Ves 34, 382 83 Pohorská Ves<br>
+                            <strong>Ubytování:</strong> pension <br>
+                            <strong>GPS:</strong> 48.6681403N, 14.6485322E<br>
+                            </span></p>
+                        <p><li><strong>Statek Paseky</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Robert Blíženec, +420 608 270 000, blizenec@blizenec.cz, www.blizenec.cz<br>
+                            <strong>Trasa:</strong> zelená<br>
+                            <strong>Ustájení:</strong> nezjištěn typ<br>
+                            <strong>Adresa:</strong> Paseky 25, 374 01 Horní Stropnice - Paseky<br>
+                            <strong>Ubytování:</strong> chatka/stodola/stan <br>
+                            <strong>GPS:</strong> 48.7369072N, 14.7366967E<br>
+                            </span></p>
+                        <p><li><strong>Turistická jízdárna Pustověty</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Ladislav Vitouš, +420 604 895 765, jizdarna.pustovety@centrum.cz<br>
+                            <strong>Trasa:</strong> červená<br>
+                            <strong>Ustájení:</strong> box, ohrada<br>
+                            <strong>Adresa:</strong> Pustověty 4, 270 23 Pustověty<br>
+                            <strong>Ubytování:</strong> chatka/stodola/stan <br>
+                            <strong>GPS:</strong> 50.0559306N, 13.8143622E<br>
+                            </span></p>
+                        <p><li><strong>Vlčí Ranč</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Simon Müller, +420 603 376 293, jsvlciranc@seznam.cz, www.dragonet.cz/janska/<br>
+                            <strong>Poznámka:</strong> mimo trasu<br>
+                            <strong>Ustájení:</strong> nezjištěn typ<br>
+                            <strong>Adresa:</strong> Janská 15, 405 02 Janská<br>
+                            <strong>Ubytování:</strong> nezjištěno <br>
+                            <strong>GPS:</strong> 50.8050925N, 14.3650758E<br>
+                            </span></p>
+                        <p><li><strong>WRC PROFIRANCH N.O.</strong></li>
+                            <span style="color:#383838; font-size: 0.9em;">
+                            <strong>Kontakt:</strong> Marek Provazník, +420 723 887 933, profiranch.dc@tiscali.cz, www.profiranch.banda.cz<br>
+                            <strong>Poznámka:</strong> mimo trasu<br>
+                            <strong>Ustájení:</strong> box<br>
+                            <strong>Adresa:</strong> Vítězství 33, 405 02 Děčín XXXI-Křešice<br>
+                            <strong>Ubytování:</strong> nezjištěno <br>
+                            <strong>GPS:</strong> 50.7479408N, 14.1957739E<br>
+                            </span></p>
+                    </ul>
+                </div>
+            </div>
+            <div id="map-title">Jezdecké stezky v ČR</div>
+            <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+            </div>
+        </div>
+        <script src="resources/qgis2web_expressions.js"></script>
+        <script src="resources/proj4.js"></script>
+        <script>proj4.defs('EPSG:3857','+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs');</script>
+        <script src="./resources/functions.js"></script>
+        <script src="./resources/ol.js"></script>
+        <script src="resources/horsey.min.js"></script>
+        <script src="resources/ol-search-layer.js"></script>
+        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+        <script src="layers/luttrasa_2.js"></script><script src="layers/zelentrasa_3.js"></script><script src="layers/modrtrasa_4.js"></script><script src="layers/erventrasa_5.js"></script><script src="layers/stanicemimostezku_6.js"></script><script src="layers/zelenstanice_7.js"></script><script src="layers/modrstanice_8.js"></script><script src="layers/ervenstanice_9.js"></script>
+        <script src="styles/luttrasa_2_style.js"></script><script src="styles/zelentrasa_3_style.js"></script><script src="styles/modrtrasa_4_style.js"></script><script src="styles/erventrasa_5_style.js"></script><script src="styles/stanicemimostezku_6_style.js"></script><script src="styles/zelenstanice_7_style.js"></script><script src="styles/modrstanice_8_style.js"></script><script src="styles/ervenstanice_9_style.js"></script>
+        <script src="./layers/layers.js" type="text/javascript"></script> 
+        <script src="./resources/Autolinker.min.js"></script>
+        <script src="./resources/qgis2web.js"></script>    
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var header = document.querySelector('.info-header');
+            var content = document.querySelector('.info-content');
+
+            if (!header || !content) {
+                return;
+            }
+
+            header.addEventListener('click', function () {
+                if (content.style.display === 'block') {
+                    content.style.display = 'none';
+                } else {
+                    content.style.display = 'block';
+                }
+            });
+        });
+        </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var rulesHeader = document.querySelector('.rules-header');
+            var rulesContent = document.querySelector('.rules-content');
+
+            if (!rulesHeader || !rulesContent) {
+                return;
+            }
+
+            rulesHeader.addEventListener('click', function () {
+                rulesContent.style.display = (rulesContent.style.display === 'block') ? 'none' : 'block';
+            });
+        });
+        </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var stajeHeader = document.querySelector('.staje-header');
+            var stajeContent = document.querySelector('.staje-content');
+
+            if (!stajeHeader || !stajeContent) {
+                return;
+            }
+
+            stajeHeader.addEventListener('click', function () {
+                if (stajeContent.style.display === 'block') {
+                    stajeContent.style.display = 'none';
+                } else {
+                    stajeContent.style.display = 'block';
+                }
+            });
+        });
+        </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+            // tlacitka podle trid, ktere je v css
+            const measureButton = document.querySelector('.measure-control button');
+            const searchButton  = document.querySelector('.search-layer button');
+
+            // kdyby tam zrovna nebyly, nic se nerozbije
+            if (!measureButton || !searchButton) {
+                return;
+            }
+
+            const activateMeasure = function (evt) {
+                evt.preventDefault();
+                evt.stopPropagation();
+                // simulace normalniho kliku, ktery uz qgis2web resi
+                measureButton.click();
+            };
+
+            const activateSearch = function (evt) {
+                evt.preventDefault();
+                evt.stopPropagation();
+                searchButton.click();
+            };
+
+            if (isTouchDevice) {
+                // na mobilech reaguje na pointerup (jedno klepnuti)
+                measureButton.addEventListener('pointerup', activateMeasure);
+                searchButton.addEventListener('pointerup', activateSearch);
+            }
+        });
+        </script>
+
+    </body>
+</html>
